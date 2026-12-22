@@ -1,0 +1,259 @@
+---
+import { getImage } from 'astro:assets';
+import system from '../assets/art/hifi-system.webp';
+import boombox from '../assets/art/hifi-boombox.webp';
+
+interface Props {
+  /** `system` is the full-width hi-fi and turns into the boombox on small screens. */
+  variant?: 'system' | 'boombox';
+  label: string;
+  title: string;
+  detail?: string;
+  state?: 'loading' | 'idle';
+}
+
+const { variant = 'boombox', label, title, detail = '', state = 'idle' } = Astro.props;
+const box = await getImage({ src: boombox, widths: [240, 480, 760, 1008], format: 'webp', quality: 86 });
+const wide = await getImage({ src: system, widths: [1020, 2040], format: 'webp', quality: 86 });
+const isSystem = variant === 'system';
+---
+
+<div class:list={['deck', variant]} data-deck data-state={state}>
+  <picture>
+    {isSystem && <source media="(min-width: 721px)" srcset={wide.srcSet.attribute} sizes="(max-width: 1064px) 94vw, 980px" width={system.width} height={system.height} />}
+    <img src={box.src} srcset={box.srcSet.attribute} sizes={isSystem ? '94vw' : '230px'} width={boombox.width} height={boombox.height} alt="" />
+  </picture>
+  <span class="deck-disc"><img data-deck-art hidden alt="" /></span>
+  <div class="deck-lcd" aria-live="polite">
+    <p class="lcd-label"><i class="lcd-light" aria-hidden="true"></i><span data-lcd-label>{label}</span></p>
+    <p class="lcd-title" data-lcd-title>{title}</p>
+    <p class="lcd-detail" data-lcd-detail hidden={!detail}>{detail}</p>
+    <span class="lcd-bars" aria-hidden="true">{Array.from({ length: 18 }, () => <i></i>)}</span>
+  </div>
+</div>
+
+<style>
+  /* Positions are measured on the renders, so the display and the disc stay aligned at any size. */
+  .deck {
+    --disc-x: 50%;
+    --disc-y: 30.77%;
+    --disc-size: 35.9%;
+    --lcd-left: 9.4%;
+    --lcd-top: 63.6%;
+    --lcd-width: 81.2%;
+    --lcd-height: 28.5%;
+    position: relative;
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .deck picture {
+    display: block;
+    filter: drop-shadow(0 6px 7px rgba(6, 48, 92, 0.38));
+  }
+
+  .deck picture img {
+    width: 100%;
+  }
+
+  .deck-disc {
+    position: absolute;
+    top: var(--disc-y);
+    left: var(--disc-x);
+    width: var(--disc-size);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* The cover becomes the printed side of the disc. */
+  .deck-disc img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    mask: radial-gradient(circle, transparent 17.5%, #000 18%);
+  }
+
+  .deck-disc:has(img:not([hidden]))::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 20deg, rgba(255, 255, 255, 0.55), transparent 9% 38%, rgba(255, 255, 255, 0.35) 48%, transparent 58% 88%, rgba(255, 255, 255, 0.55));
+    mask: radial-gradient(circle, transparent 17.5%, #000 18%);
+    content: '';
+  }
+
+  .deck[data-state='playing'] .deck-disc img {
+    animation: spin 5s linear infinite;
+  }
+
+  .deck-lcd {
+    position: absolute;
+    top: var(--lcd-top);
+    left: var(--lcd-left);
+    display: flex;
+    width: var(--lcd-width);
+    height: var(--lcd-height);
+    flex-direction: column;
+    justify-content: center;
+    padding: 1% 4%;
+    overflow: hidden;
+    border-radius: 5px;
+    color: #a9f6ff;
+    font: 11px/1.35 'Lucida Console', Consolas, Monaco, 'DejaVu Sans Mono', monospace;
+    text-shadow: 0 0 7px rgba(70, 220, 255, 0.75);
+    background: linear-gradient(168deg, rgba(255, 255, 255, 0.17) 0 30%, rgba(255, 255, 255, 0) 30.5%);
+  }
+
+  .deck-lcd p {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lcd-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #7fe3f2;
+  }
+
+  .lcd-light {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #48c7dd;
+    box-shadow: 0 0 6px #48c7dd;
+  }
+
+  .deck[data-state='playing'] .lcd-light {
+    background: #8dff3d;
+    box-shadow: 0 0 8px #8dff3d;
+  }
+
+  .deck[data-state='paused'] .lcd-light {
+    background: #ffc53d;
+    box-shadow: 0 0 8px #ffc53d;
+  }
+
+  .deck[data-state='offline'] .lcd-light {
+    background: #ff7a59;
+    box-shadow: 0 0 8px #ff7a59;
+  }
+
+  .deck[data-state='loading'] .lcd-light {
+    animation: blink 1.1s steps(2, jump-none) infinite;
+  }
+
+  .deck-lcd .lcd-title {
+    color: #e6fdff;
+  }
+
+  .deck-lcd :global(a) {
+    color: inherit;
+  }
+
+  .deck-lcd :global(a:focus-visible) {
+    outline-offset: -1px;
+  }
+
+  .lcd-bars {
+    display: none;
+  }
+
+  @container (min-width: 300px) {
+    .deck-lcd {
+      font-size: 12px;
+    }
+
+    .deck-lcd .lcd-title {
+      margin: 3px 0 2px;
+      font-size: 16px;
+    }
+  }
+
+  @media (min-width: 721px) {
+    .deck.system {
+      --disc-x: 32.75%;
+      --disc-y: 50%;
+      --disc-size: 21.35%;
+      --lcd-left: 46.5%;
+      --lcd-top: 13.6%;
+      --lcd-width: 31.7%;
+      --lcd-height: 57.4%;
+    }
+
+    .deck.system .deck-lcd {
+      justify-content: flex-start;
+      padding: 1.6% 1.8%;
+    }
+
+    .deck.system .lcd-title {
+      display: -webkit-box;
+      margin: 9px 0 5px;
+      font-size: 18px;
+      line-height: 1.25;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .deck.system .lcd-detail {
+      display: -webkit-box;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    /* Level meter: only lit while something is really playing. */
+    .deck.system .lcd-bars {
+      display: flex;
+      height: 22px;
+      flex: 0 0 auto;
+      align-items: flex-end;
+      gap: 3px;
+      margin-top: auto;
+    }
+
+    .lcd-bars i {
+      flex: 1;
+      height: 3px;
+      background: rgba(127, 227, 242, 0.32);
+    }
+
+    .deck[data-state='playing'] .lcd-bars i {
+      height: 100%;
+      transform-origin: bottom;
+      background: linear-gradient(180deg, #ffe45c, #7dff4d 30%, #39d9f2);
+      animation: level 0.9s ease-in-out infinite alternate;
+    }
+
+    .lcd-bars i:nth-child(3n) { animation-duration: 0.7s; animation-delay: -0.3s; }
+    .lcd-bars i:nth-child(3n + 1) { animation-duration: 1.1s; animation-delay: -0.6s; }
+    .lcd-bars i:nth-child(4n) { animation-delay: -0.85s; }
+    .lcd-bars i:nth-child(5n) { animation-duration: 0.6s; animation-delay: -0.15s; }
+  }
+
+  @keyframes spin {
+    to { transform: rotate(1turn); }
+  }
+
+  @keyframes blink {
+    to { opacity: 0.25; }
+  }
+
+  @keyframes level {
+    from { transform: scaleY(0.18); }
+    to { transform: scaleY(0.95); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deck[data-state='playing'] .lcd-bars i { transform: scaleY(0.55); }
+    .deck[data-state='playing'] .lcd-bars i:nth-child(3n) { transform: scaleY(0.8); }
+    .deck[data-state='playing'] .lcd-bars i:nth-child(4n) { transform: scaleY(0.3); }
+  }
+</style>

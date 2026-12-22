@@ -28,3 +28,6 @@ dev-server*.log
 
 # jetbrains setting folder
 .idea/
+
+# artwork renders
+art/out/

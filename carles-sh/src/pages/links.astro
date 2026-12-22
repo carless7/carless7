@@ -1,149 +1,176 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import GitHubMark from '../components/GitHubMark.astro';
+import globeIcon from '../assets/icons/globe.webp';
+import boltIcon from '../assets/icons/bolt.webp';
+import capIcon from '../assets/icons/cap.webp';
+import discIcon from '../assets/icons/disc.webp';
 
 const groups = [
   {
-    title: 'Carles online',
+    title: 'Me, elsewhere',
     links: [
-      { label: 'GitHub', host: 'github.com/carless7', href: 'https://github.com/carless7', note: 'Code, repositories, and public project activity.' },
-      { label: 'LinkedIn', host: 'linkedin.com', href: 'https://www.linkedin.com/in/carles-sanchez', note: 'Professional profile and current experience.' },
+      { label: 'GitHub', mark: 'github', host: 'github.com/carless7', href: 'https://github.com/carless7', note: 'My code, including the source of this site.' },
+      { label: 'LinkedIn', mark: 'linkedin', host: 'linkedin.com/in/carles-sanchez', href: 'https://www.linkedin.com/in/carles-sanchez', note: 'The formal version: studies and experience.' },
     ],
   },
   {
-    title: 'Research & study',
+    title: 'Research and study',
     links: [
-      { label: 'GREIA', host: 'greia.udl.cat', href: 'https://greia.udl.cat/', note: 'Research group for energy, AI, and related applied work.' },
-      { label: 'University of Lleida', host: 'udl.cat', href: 'https://www.udl.cat/', note: 'University home and institutional information.' },
+      { label: 'GREIA', icon: boltIcon, host: 'greia.udl.cat', href: 'https://greia.udl.cat/', note: 'The research group I work with, and its recent projects.' },
+      { label: 'Universitat de Lleida', icon: capIcon, host: 'udl.cat', href: 'https://www.udl.cat/', note: 'The university GREIA belongs to.' },
     ],
   },
   {
-    title: 'Projects elsewhere',
+    title: 'Projects',
     links: [
-      { label: 'SpotifAI', host: 'github.com/orgs/spotifai-tfg', href: 'https://github.com/orgs/spotifai-tfg', note: 'Music recommendation project organization and public code.' },
+      { label: 'SpotifAI', icon: discIcon, host: 'github.com/orgs/spotifai-tfg', href: 'https://github.com/orgs/spotifai-tfg', note: 'Where the music recommender lives. The frontend is there to read.' },
     ],
   },
 ];
+
+const snippet = '<a href="https://carles.sh/"><img src="https://carles.sh/carles-sh-88x31.png" width="88" height="31" alt="carles.sh"></a>';
 ---
 
-<Layout title="carles.sh | Links" description="A curated personal web directory from carles.sh.">
+<Layout title="carles.sh | Links" description="A small personal web directory from carles.sh.">
   <main class="page-main links-page">
-    <header class="window page-heading">
-      <div class="window-title"><strong class="window-label">Personal web directory</strong><small>links room</small></div>
-      <div class="window-body">
-        <h1>Useful places beyond this site</h1>
-        <p>A small, checked directory of profiles, research, study, and related projects.</p>
-      </div>
+    <header class="page-intro">
+      <img src={globeIcon.src} width="74" height="74" alt="" />
+      <h1>Links</h1>
+      <p>Where else to find me, and the places I'd send you next.</p>
     </header>
 
-    <div class="two-column">
-      <section class="window directory-board" aria-label="External link directory">
+    <div class="columns">
+      <div class="directory">
         {groups.map((group) => (
-          <section class="directory-group">
-            <div class="section-bar"><h2>{group.title}</h2><small>{group.links.length} {group.links.length === 1 ? 'link' : 'links'}</small></div>
-            <div class="directory-rows">
+          <section>
+            <h2 class="ruled">{group.title}</h2>
+            <ul>
               {group.links.map((link) => (
-                <a class="directory-row" href={link.href}>
-                  <strong>{link.label}</strong>
-                  <span class="host">{link.host} ↗</span>
-                  <span class="note">{link.note}</span>
-                </a>
+                <li>
+                  {link.icon && <img src={link.icon.src} width="50" height="50" alt="" />}
+                  {link.mark === 'github' && <span class="site-mark github big"><GitHubMark /></span>}
+                  {link.mark === 'linkedin' && <span class="site-mark linkedin big" aria-hidden="true">in</span>}
+                  <div>
+                    <a href={link.href}>{link.label}</a> <span class="host">{link.host}</span>
+                    <p>{link.note}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         ))}
+      </div>
+
+      <section class="module link-to-me" id="link-to-me">
+        <h2>Link to me</h2>
+        <div class="module-body">
+          <p>Got a site of your own? Take the button.</p>
+          <img class="button-preview" src="/carles-sh-88x31.png" width="88" height="31" alt="carles.sh button with La Seu Vella" />
+          <label for="button-code">Paste this in your page:</label>
+          <textarea id="button-code" rows="6" readonly spellcheck="false">{snippet}</textarea>
+        </div>
       </section>
-
-      <aside class="sidebar-stack" aria-label="Directory information">
-        <section class="sidebar-module">
-          <div class="window-title"><h2>Directory key</h2></div>
-          <div class="window-body">
-            <p><strong>↗ External link</strong><br />Leaves carles.sh using a regular web link.</p>
-            <p class="status-line"><span class="status-dot live"></span><span>Checked and currently public</span></p>
-          </div>
-        </section>
-
-        <section class="sidebar-module">
-          <div class="window-title"><h2>Last checked</h2></div>
-          <div class="window-body">
-            <p><strong>July 2026</strong></p>
-            <p>If a link has moved, the main <a href="https://github.com/carless7">GitHub profile</a> is the best fallback.</p>
-          </div>
-        </section>
-
-        <section class="sidebar-module">
-          <div class="window-title"><h2>Return route</h2></div>
-          <div class="window-body">
-            <a class="bevel-button green" href="/">Back to the entrance</a>
-          </div>
-        </section>
-      </aside>
     </div>
   </main>
 </Layout>
 
 <style>
-  .directory-board {
+  .columns {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 34px;
+    align-items: start;
+    margin-top: 18px;
   }
 
-  .directory-group + .directory-group {
-    border-top: 1px solid var(--line-blue);
-  }
-
-  .directory-rows {
+  .directory {
     display: grid;
+    gap: 22px;
   }
 
-  .directory-row {
+  .directory ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .directory li {
     display: grid;
-    grid-template-columns: 150px minmax(0, 1fr);
-    gap: 2px 12px;
-    min-height: 58px;
-    padding: 9px 12px;
-    color: var(--ink);
-    text-decoration: none;
+    grid-template-columns: 50px minmax(0, 1fr);
+    gap: 15px;
+    align-items: center;
+    padding: 11px 4px;
   }
 
-  .directory-row + .directory-row {
-    border-top: 1px solid #d0eaf3;
+  .directory li + li {
+    border-top: 1px dotted #6fa9cf;
   }
 
-  .directory-row:nth-child(even) {
-    background: #f0fbfe;
+  .directory li a {
+    font: 700 18px/1.3 var(--heading);
   }
 
-  .directory-row:hover {
-    background: #e0f6fc;
-  }
-
-  .directory-row strong {
-    color: var(--water-deep);
+  .directory p {
+    margin: 0;
   }
 
   .host {
-    justify-self: end;
+    margin-left: 6px;
     color: var(--leaf-deep);
-    font-size: 10px;
-    font-weight: bold;
-  }
-
-  .note {
-    grid-column: 1 / -1;
-    color: var(--muted);
     font-size: 11px;
+    overflow-wrap: anywhere;
   }
 
-  @media (max-width: 520px) {
-    .directory-row {
-      grid-template-columns: 1fr;
-    }
+  .site-mark.big {
+    width: 46px;
+    height: 46px;
+    margin: 2px;
+    border-radius: 9px;
+    font-size: 26px;
+  }
 
+  .site-mark.big :global(svg) {
+    width: 30px;
+    height: 30px;
+  }
+
+  .link-to-me {
+    scroll-margin-top: 20px;
+  }
+
+  .button-preview {
+    margin: 12px auto 14px;
+  }
+
+  .link-to-me label {
+    font-size: 12px;
+  }
+
+  .link-to-me textarea {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 7px 8px;
+    resize: none;
+    border: 1px solid #6e9db8;
+    border-radius: 4px;
+    color: #17375f;
+    font: 11px/1.45 'Lucida Console', Consolas, Monaco, monospace;
+    background: #fff;
+    box-shadow: inset 0 2px 4px rgba(9, 50, 90, 0.2);
+  }
+
+  @media (max-width: 860px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 720px) {
     .host {
-      justify-self: start;
-    }
-
-    .note {
-      grid-column: auto;
+      display: block;
+      margin-left: 0;
     }
   }
 </style>
