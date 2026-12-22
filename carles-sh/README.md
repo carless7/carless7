@@ -35,8 +35,17 @@ All commands are run from the root of the project, from a terminal:
 | `npm run dev`             | Starts local dev server at `localhost:4321`      |
 | `npm run build`           | Build your production site to `./dist/`          |
 | `npm run preview`         | Preview your build locally, before deploying     |
+| `npm run spotify:login`   | Renew the Spotify refresh token (see below)      |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
+
+## 🎵 Renewing the Spotify token
+
+Spotify refresh tokens stop working 180 days after you sign in, and using them does not extend that. When it happens, the Music page says "Spotify isn't answering". To renew:
+
+1. Once only: in the [Spotify dashboard](https://developer.spotify.com/dashboard), open the app's settings and add `http://127.0.0.1:8888/callback` as a redirect URI.
+2. Run `npm run spotify:login` and accept in the browser. It saves the new `SPOTIFY_REFRESH_TOKEN` in `.env`.
+3. Copy that value to the `carles-sh` Worker in Cloudflare, under **Settings > Variables and Secrets**, and select **Deploy**.
 
 ## 👀 Want to learn more?
 
