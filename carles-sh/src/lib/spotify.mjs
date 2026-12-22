@@ -34,7 +34,8 @@ export const mapPlaylists = (payload) => list(record(payload).items)
     name: text(record(item).name),
     image: imageUrl(item),
     url: spotifyUrl(item),
-    tracks: count(record(record(item).tracks).total),
+    // Spotify renamed this field from `tracks` to `items`.
+    tracks: count(record(record(item).items ?? record(item).tracks).total),
   }))
   .filter((playlist) => playlist.name && playlist.url);
 
