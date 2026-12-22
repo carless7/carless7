@@ -1,8 +1,8 @@
 # carles.sh: segona direcció visual
 
-**Data:** 23 de desembre de 2026. **Estat:** implementada en local, sense commit ni desplegament.
+**Data:** 23 de desembre de 2026. **Estat:** implementada, sense desplegar.
 
-Aquest document substitueix les decisions visuals de [visual-direction.md](visual-direction.md). L'arquitectura, les rutes i el comportament de Spotify que s'hi descriuen continuen vigents.
+Aquest document substitueix les decisions visuals de juliol. El document i les revisions d'aleshores ja no són al repositori. L'arquitectura, les rutes i el comportament de Spotify no canvien.
 
 Captures d'abans i després, mateixa còpia local i mateix estat (Spotify sense connexió): [docs/reviews/2026-12-23-visual](../reviews/2026-12-23-visual/). Fitxers `pàgina-amplada-before.webp` i `pàgina-amplada-after.webp`, a 1440×900, 1024×768 i 390×844.
 
@@ -62,4 +62,4 @@ Les tres API de Spotify, `src/lib`, les proves, `astro.config.mjs`, `wrangler.js
 
 ## Producció
 
-Res d'aquest document està publicat. El domini públic encara serveix la versió del 3 de juliol de 2026 (comprovat el 23 de desembre). No s'han tocat DNS, secrets, Pages ni Cloudflare. El desplegament és una operació a part i segueix [cloudflare-code-handoff.md](../deployment/cloudflare-code-handoff.md).
+Res d'aquest document està publicat. El domini públic encara serveix la versió del 3 de juliol de 2026 (comprovat el 23 de desembre). No s'han tocat DNS, secrets, Pages ni Cloudflare. El desplegament és una operació a part: `npm run build` i `npm run deploy` des de `carles-sh`, amb Node 22.18 o superior i els secrets `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` i `SPOTIFY_REFRESH_TOKEN` configurats al Worker.
