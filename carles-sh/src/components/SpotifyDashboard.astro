@@ -1,504 +1,286 @@
-<section class="spotify-dashboard" aria-label="Spotify listening information">
-  <div class="music-top">
-    <section class="player-cabinet" id="listening-now" aria-labelledby="player-title">
-      <div class="player-heading">
-        <h2 id="player-title">carles.sh music player</h2>
-        <span id="spotify-status"><i class="connection-light loading"></i> Checking connection</span>
-      </div>
-      <div class="player-body">
-        <div class="album-art" id="album-art">
-          <span class="record-placeholder" aria-hidden="true"></span>
-          <img hidden alt="" />
-        </div>
-        <div class="track-screen">
-          <p class="screen-label" id="track-label">Connection status</p>
-          <h2 id="track-title">Loading Spotify activity…</h2>
-          <p id="track-detail">The rest of the music room remains available while this check runs.</p>
-          <a id="track-link" hidden>Open track on Spotify ↗</a>
-        </div>
-      </div>
-      <noscript><p class="no-script">Live Spotify data needs JavaScript. The page structure and links still work without it.</p></noscript>
-    </section>
+---
+import Deck from './Deck.astro';
+---
 
-    <aside class="sidebar-stack music-sidebar" aria-label="Music page navigation">
-      <section class="sidebar-module">
-        <div class="window-title"><h2>On this page</h2></div>
-        <nav class="music-nav" aria-label="Music page sections">
-          <a href="#listening-now">Listening now</a>
-          <a href="#top-artists">Top artists</a>
-          <a href="#playlists">Public playlists</a>
-        </nav>
-      </section>
-      <section class="sidebar-module">
-        <div class="window-title"><h2>Music links</h2></div>
-        <div class="window-body">
-          <p><a href="https://github.com/orgs/spotifai-tfg">SpotifAI project ↗</a></p>
-          <p class="status-line"><span class="status-dot"></span><span>Spotify is read-only here; visitors never sign in.</span></p>
-        </div>
-      </section>
-    </aside>
+<section class="spotify" aria-labelledby="now-title">
+  <h2 id="now-title" class="visually-hidden">Now playing</h2>
+  <div class="stage">
+    <Deck variant="system" label="Tuning in" title="Asking Spotify…" state="loading" />
   </div>
+  <p class="page-note" data-lists-note hidden>The artists and playlists didn't load this time.</p>
+  <noscript><p class="page-note">The display and the lists below need JavaScript to ask Spotify what's on.</p></noscript>
 
-  <div class="music-data">
-    <section class="window artist-panel" aria-labelledby="artist-title">
-      <div class="window-title">
-        <h2 id="artist-title">Frequently returned to</h2>
-        <small>top artists</small>
-      </div>
-      <ol class="artist-list" id="top-artists" aria-live="polite">
-        <li class="data-state">Loading top-artist data…</li>
-      </ol>
+  <div class="collection" data-collection hidden>
+    <section class="chart" data-artists-section aria-labelledby="artist-title">
+      <h2 id="artist-title" class="ruled">On repeat</h2>
+      <ol id="top-artists"></ol>
     </section>
 
-    <section class="window playlist-panel" aria-labelledby="playlist-title">
-      <div class="window-title">
-        <h2 id="playlist-title">Public playlist shelves</h2>
-        <small>Spotify library</small>
-      </div>
-      <div class="playlist-shelf" id="playlists" aria-live="polite">
-        <p class="data-state">Loading public playlists…</p>
-      </div>
+    <section class="rack" data-playlists-section aria-labelledby="playlist-title">
+      <h2 id="playlist-title" class="ruled">Playlists</h2>
+      <div class="shelf" id="playlists"></div>
     </section>
   </div>
 </section>
 
 <script>
-  const getJson = async (url: string) => {
-    const response = await fetch(url, { headers: { Accept: 'application/json' } });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) throw new Error(data.error || 'Spotify is unavailable.');
-    return data;
+  import { getJson, setDeck, showPlayback } from '../scripts/deck';
+
+  type Artist = { name: string; image: string; url: string };
+  type Playlist = { name: string; image: string; url: string; tracks: number };
+
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
+  const collection = document.querySelector<HTMLElement>('[data-collection]');
+  const artistList = document.querySelector<HTMLOListElement>('#top-artists');
+  const shelf = document.querySelector<HTMLDivElement>('#playlists');
+
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: Node[]) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
   };
+  const cover = (src: string) => src
+    ? make('img', { src, alt: '', loading: 'lazy' })
+    : make('span', { className: 'blank' });
 
-  const status = document.querySelector('#spotify-status');
-  const statusLight = status?.querySelector('.connection-light');
-  const setStatus = (text: string, state: string) => {
-    if (!status || !statusLight) return;
-    status.lastChild!.textContent = ` ${text}`;
-    statusLight.className = `connection-light ${state}`;
-  };
+  const renderArtists = (artists: Artist[]) => artistList?.replaceChildren(...(artists.length
+    ? artists.map(({ name, image, url }) => make('li', { className: 'artist' }, cover(image), make('a', { href: url, textContent: name })))
+    : [make('li', { className: 'note', textContent: 'No artists to show yet.' })]));
 
-  const loadNowPlaying = async () => {
-    const title = document.querySelector('#track-title');
-    const detail = document.querySelector('#track-detail');
-    const label = document.querySelector('#track-label');
-    const link = document.querySelector<HTMLAnchorElement>('#track-link');
-    const art = document.querySelector<HTMLDivElement>('#album-art');
+  const renderPlaylists = (playlists: Playlist[]) => shelf?.replaceChildren(...(playlists.length
+    ? playlists.map(({ name, image, url, tracks }) => make('a', { className: 'cd', href: url },
+        make('span', { className: 'cd-case' }, cover(image)),
+        make('strong', { textContent: name }),
+        make('small', { textContent: `${tracks} ${tracks === 1 ? 'track' : 'tracks'}` })))
+    : [make('p', { className: 'note', textContent: 'No public playlists right now.' })]));
 
-    try {
-      const data = await getJson('/api/spotify/now-playing.json');
-      setStatus('Spotify connected', 'online');
-      if (!data.playing || !data.track) {
-        if (label) label.textContent = 'Playback status';
-        if (title) title.textContent = 'Nothing playing right now';
-        if (detail) detail.textContent = 'The connection is working; playback is currently paused or idle.';
-        return;
-      }
+  const load = async () => {
+    const [playback, artists, playlists] = await Promise.allSettled([
+      getJson('/api/spotify/now-playing.json'),
+      getJson('/api/spotify/top-artists.json'),
+      getJson('/api/spotify/playlists.json'),
+    ]);
+    if (!deck) return;
 
-      if (label) label.textContent = 'Now playing';
-      if (title) title.textContent = data.track.name;
-      if (detail) detail.textContent = `${data.track.artists.join(', ')} · ${data.track.album}`;
-      if (link) {
-        link.href = data.track.url;
-        link.hidden = false;
-      }
-      const image = art?.querySelector<HTMLImageElement>('img');
-      const placeholder = art?.querySelector<HTMLElement>('.record-placeholder');
-      if (image && data.track.image) {
-        image.src = data.track.image;
-        image.alt = `Album artwork for ${data.track.name}`;
-        image.hidden = false;
-        placeholder?.setAttribute('hidden', '');
-      }
-    } catch {
-      setStatus('Spotify unavailable', 'offline');
-      if (label) label.textContent = 'Connection status';
-      if (title) title.textContent = 'Spotify is unavailable';
-      if (detail) detail.textContent = 'Live listening data could not be reached. The rest of the music room still works.';
+    // Everything down: say it once, on the display. The SpotifAI block below still gives the page a use.
+    if ([playback, artists, playlists].every(({ status }) => status === 'rejected')) {
+      setDeck(deck, { state: 'offline', label: 'No signal', title: "Spotify isn't answering", detail: 'Try again in a while.' });
+      return;
     }
-  };
 
-  const loadArtists = async () => {
-    const list = document.querySelector<HTMLOListElement>('#top-artists');
-    if (!list) return;
-    try {
-      const { artists } = await getJson('/api/spotify/top-artists.json');
-      list.replaceChildren();
-      if (!artists.length) {
-        const item = document.createElement('li');
-        item.className = 'data-state';
-        item.textContent = 'No top-artist data is available yet.';
-        list.append(item);
-        return;
-      }
-      artists.forEach((artist: { name: string; image: string; url: string }, index: number) => {
-        const item = document.createElement('li');
-        item.className = 'artist-row';
-        const rank = document.createElement('span');
-        rank.className = 'rank';
-        rank.textContent = String(index + 1).padStart(2, '0');
-        if (artist.image) {
-          const image = document.createElement('img');
-          image.src = artist.image;
-          image.alt = '';
-          image.loading = 'lazy';
-          item.append(rank, image);
-        } else {
-          const imageFallback = document.createElement('span');
-          imageFallback.className = 'artist-image-fallback';
-          imageFallback.setAttribute('aria-hidden', 'true');
-          item.append(rank, imageFallback);
-        }
-        const link = document.createElement('a');
-        link.href = artist.url;
-        link.textContent = artist.name;
-        item.append(link);
-        list.append(item);
-      });
-    } catch {
-      list.replaceChildren(Object.assign(document.createElement('li'), { className: 'data-state', textContent: 'Top-artist data is unavailable.' }));
+    if (playback.status === 'fulfilled') showPlayback(deck, playback.value);
+    else setDeck(deck, { state: 'offline', label: 'No signal', title: "Can't tell what's playing", detail: 'The rest of the page still works.' });
+
+    if (artists.status === 'rejected' && playlists.status === 'rejected') {
+      document.querySelector('[data-lists-note]')?.removeAttribute('hidden');
+      return;
     }
+
+    if (artists.status === 'fulfilled') renderArtists(artists.value.artists);
+    else artistList?.replaceChildren(make('li', { className: 'note', textContent: "The artist list didn't load this time." }));
+
+    if (playlists.status === 'fulfilled') renderPlaylists(playlists.value.playlists);
+    else shelf?.replaceChildren(make('p', { className: 'note', textContent: "The playlists didn't load this time." }));
+
+    if (collection) collection.hidden = false;
   };
 
-  const loadPlaylists = async () => {
-    const shelf = document.querySelector<HTMLDivElement>('#playlists');
-    if (!shelf) return;
-    try {
-      const { playlists } = await getJson('/api/spotify/playlists.json');
-      shelf.replaceChildren();
-      if (!playlists.length) {
-        shelf.append(Object.assign(document.createElement('p'), { className: 'data-state', textContent: 'No public playlists are available.' }));
-        return;
-      }
-      playlists.forEach((playlist: { name: string; image: string; url: string; tracks: number }) => {
-        const link = document.createElement('a');
-        link.className = 'playlist-item';
-        link.href = playlist.url;
-        if (playlist.image) {
-          const image = document.createElement('img');
-          image.src = playlist.image;
-          image.alt = '';
-          image.loading = 'lazy';
-          link.append(image);
-        }
-        const copy = document.createElement('span');
-        copy.className = 'playlist-copy';
-        copy.append(
-          Object.assign(document.createElement('strong'), { textContent: playlist.name }),
-          Object.assign(document.createElement('small'), { textContent: `${playlist.tracks} tracks` }),
-        );
-        link.append(copy);
-        shelf.append(link);
-      });
-    } catch {
-      shelf.replaceChildren(Object.assign(document.createElement('p'), { className: 'data-state', textContent: 'Public playlists are unavailable.' }));
-    }
-  };
-
-  void Promise.allSettled([loadNowPlaying(), loadArtists(), loadPlaylists()]);
+  void load();
 </script>
 
 <style>
-  .spotify-dashboard {
-    display: grid;
-    gap: 16px;
+  /* The hi-fi stands on a lit glass shelf that runs the full width of the page. */
+  .stage {
+    position: relative;
+    margin: 0 -26px;
+    padding: 24px 26px 0;
+    background:
+      radial-gradient(ellipse 60% 90% at 50% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+      linear-gradient(180deg, #fff 0, #c9ecfa 62%, #8fd2ec 100%);
   }
 
-  .music-top {
+  .stage :global(.deck) {
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto -9px;
+  }
+
+  .stage::after {
+    display: block;
+    height: 26px;
+    margin: 0 -26px;
+    border-top: 1px solid #fff;
+    border-bottom: 1px solid #0a83ab;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0, #bfeefa 34%, #54c3e0 38%, #1fa2c6 82%, #8fe3f3 100%);
+    box-shadow: 0 5px 9px rgba(9, 70, 120, 0.24);
+    content: '';
+  }
+
+  .page-note {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  .collection {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 230px;
-    gap: 16px;
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 30px;
     align-items: start;
+    margin-top: 24px;
   }
 
-  .player-cabinet {
-    overflow: hidden;
-    border: 1px solid #17688f;
-    border-radius: 8px;
-    background: linear-gradient(145deg, #d9fbf0, #86d5e8 58%, #4b9fbc);
-    box-shadow: inset 0 1px 0 #fff, inset 0 -12px 24px rgba(0, 65, 100, 0.16), 0 4px 9px rgba(0, 67, 100, 0.22);
-  }
-
-  .player-heading {
-    display: flex;
-    min-height: 34px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 6px 11px;
-    border-bottom: 1px solid #17688f;
-    background: linear-gradient(180deg, #f2feff, #a9e4f2 46%, #71c7df 47%, #a8e4ef);
-    box-shadow: inset 0 1px 0 #fff;
-  }
-
-  .player-heading h2 {
-    margin: 0;
-    font-size: 15px;
-  }
-
-  #spotify-status {
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: bold;
-    text-transform: uppercase;
-  }
-
-  .connection-light {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    margin-right: 4px;
-    border: 1px solid #80611a;
-    border-radius: 50%;
-    vertical-align: -1px;
-    background: var(--sun);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
-  }
-
-  .connection-light.online {
-    border-color: var(--leaf-deep);
-    background: var(--leaf);
-  }
-
-  .connection-light.offline {
-    border-color: #677a83;
-    background: #9eabb0;
-  }
-
-  .player-body {
-    display: grid;
-    grid-template-columns: 170px minmax(0, 1fr);
-    gap: 16px;
-    align-items: center;
-    padding: 18px;
-  }
-
-  .album-art {
-    display: grid;
-    width: 170px;
-    height: 170px;
-    place-items: center;
-    padding: 8px;
-    border: 1px solid #477e94;
-    border-radius: 6px;
-    background: linear-gradient(180deg, #fff, #ccebf2);
-    box-shadow: inset 0 1px 3px rgba(0, 75, 110, 0.2), 0 3px 7px rgba(0, 55, 80, 0.2);
-  }
-
-  .album-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .record-placeholder {
-    width: 132px;
-    height: 132px;
-    border: 2px solid #244b60;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--berry) 0 8%, #f8d7ed 9% 13%, #173747 14% 22%, #071e29 23% 31%, #294f5f 32% 36%, #071e29 37% 48%, #294f5f 49% 53%, #071e29 54% 100%);
-    box-shadow: 0 4px 8px rgba(0, 40, 60, 0.28);
-  }
-
-  .track-screen {
-    min-height: 142px;
-    padding: 16px;
-    border: 1px solid #3c839e;
-    border-radius: 5px;
-    background: #edfbfe;
-    box-shadow: inset 0 1px 3px rgba(0, 75, 110, 0.2), inset 0 0 0 1px #fff;
-  }
-
-  .screen-label {
-    margin-bottom: 7px;
-    color: var(--leaf-deep);
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-  }
-
-  .track-screen h2 {
-    margin-bottom: 7px;
-    font-size: 20px;
-  }
-
-  .track-screen p {
-    color: var(--muted);
-  }
-
-  #track-link {
-    font-size: 11px;
-    font-weight: bold;
-  }
-
-  .no-script {
-    margin: 0 18px 18px;
-    padding: 7px 9px;
-    border: 1px solid #9a7a35;
-    background: #fff8d9;
-    font-size: 11px;
-  }
-
-  .music-nav {
-    display: grid;
-    padding: 5px 0;
-  }
-
-  .music-nav a {
-    padding: 6px 10px;
-    font-size: 11px;
-    font-weight: bold;
-  }
-
-  .music-nav a + a {
-    border-top: 1px solid #d2ebf3;
-  }
-
-  .music-data {
-    display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-    gap: 16px;
-    align-items: start;
-  }
-
-  .artist-list {
-    display: grid;
+  .chart ol {
     margin: 0;
     padding: 0;
+    counter-reset: chart;
     list-style: none;
   }
 
-  :global(.artist-row) {
+  /* Rows and cases are created by the script above, so their styles are global. */
+  .chart :global(.artist) {
     display: grid;
-    grid-template-columns: 28px 42px minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: 30px 44px minmax(0, 1fr);
+    gap: 10px;
     align-items: center;
-    min-height: 56px;
-    padding: 7px 10px;
+    padding: 6px 4px;
+    border-bottom: 1px solid #cfe5f1;
+    counter-increment: chart;
   }
 
-  :global(.artist-row + .artist-row) {
-    border-top: 1px solid #cbe5ef;
+  .chart :global(.artist::before) {
+    color: #5b9fd0;
+    font: italic 700 22px/1 var(--heading);
+    text-align: right;
+    content: counter(chart);
   }
 
-  :global(.artist-row:nth-child(even)) {
-    background: #effaff;
+  .chart :global(.artist:nth-child(-n + 3)::before) {
+    color: #55a50f;
+    font-size: 27px;
   }
 
-  :global(.artist-row .rank) {
-    color: var(--water-deep);
-    font-size: 10px;
-    font-weight: bold;
-  }
-
-  :global(.artist-row img),
-  :global(.artist-image-fallback) {
-    width: 42px;
-    height: 42px;
-    border: 1px solid #75aabd;
-    border-radius: 4px;
-    object-fit: cover;
-    background: linear-gradient(145deg, var(--aqua), var(--water-deep));
-  }
-
-  :global(.artist-row a) {
-    font-weight: bold;
-  }
-
-  .playlist-shelf {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 10px;
-    background: linear-gradient(180deg, #f9feff, #e8f7fb);
-  }
-
-  :global(.playlist-item) {
-    display: grid;
-    grid-template-columns: 62px minmax(0, 1fr);
-    gap: 9px;
-    align-items: center;
-    min-height: 76px;
-    padding: 6px;
-    border: 1px solid #96c7d9;
+  .chart :global(.artist img),
+  .chart :global(.artist .blank) {
+    width: 44px;
+    height: 44px;
+    border: 2px solid #fff;
     border-radius: 5px;
-    color: var(--ink);
-    text-decoration: none;
-    background: #fff;
-    box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgba(0, 70, 100, .12);
-  }
-
-  :global(.playlist-item img) {
-    width: 62px;
-    height: 62px;
     object-fit: cover;
-    border: 1px solid #729fb0;
+    background: linear-gradient(160deg, #bfeefa, #2f8fc9);
+    box-shadow: 0 0 0 1px #8fb9d0, 0 2px 4px rgba(10, 42, 114, 0.25);
   }
 
-  :global(.playlist-copy),
-  :global(.playlist-copy strong),
-  :global(.playlist-copy small) {
-    display: block;
-  }
-
-  :global(.playlist-copy strong) {
-    color: var(--water-deep);
-    font-size: 11px;
-  }
-
-  :global(.playlist-copy small) {
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: 9px;
-  }
-
-  .data-state {
-    grid-column: 1 / -1;
-    margin: 0;
-    padding: 14px;
-    color: var(--muted);
-    font-size: 11px;
+  .chart :global(.artist a) {
     font-weight: bold;
-    background: #f3fbfd;
+    overflow-wrap: anywhere;
+  }
+
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: 14px;
+  }
+
+  .shelf :global(.cd) {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    padding-bottom: 14px;
+    font-size: 12px;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  /* Jewel case: hinge on the left, sheen across the front, standing on a glass ledge. */
+  .shelf :global(.cd-case) {
+    position: relative;
+    display: block;
+    margin: 0 9px;
+    padding-left: 8%;
+    border: 1px solid #5f7f93;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #dff3fa 0, #8fb5c7 3%, #f4fcff 5%, #a9c8d6 8%);
+    box-shadow: 0 2px 4px rgba(10, 42, 90, 0.35);
+  }
+
+  .shelf :global(.cd-case::after) {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(118deg, rgba(255, 255, 255, 0.62) 0, rgba(255, 255, 255, 0.16) 34%, rgba(255, 255, 255, 0) 34.5%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    content: '';
+  }
+
+  .shelf :global(.cd-case img),
+  .shelf :global(.cd-case .blank) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: linear-gradient(160deg, #6fc7ea, #0f5fae);
+  }
+
+  .shelf :global(.cd strong) {
+    margin-top: 0;
+    padding: 15px 9px 0;
+    color: var(--link);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    background: linear-gradient(180deg, #fff 0, #c9f0fa 2px, #5cc6e0 3px, #2ba5c6 6px, rgba(9, 70, 120, 0.18) 7px, transparent 11px) no-repeat;
+  }
+
+  .shelf :global(.cd small) {
+    padding: 0 9px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .shelf :global(.cd:hover strong) {
+    color: #c2410c;
+  }
+
+  .shelf :global(.cd:hover .cd-case) {
+    transform: translateY(-3px);
+  }
+
+  .spotify :global(.note) {
+    grid-column: 1 / -1;
+    padding: 12px 0;
+    color: var(--muted);
   }
 
   @media (max-width: 900px) {
-    .music-top {
-      grid-template-columns: 1fr;
+    .collection {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 22px;
     }
 
-    .music-sidebar {
+    .shelf {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .stage {
+      margin: 0 -12px;
+      padding: 14px 16px 0;
+    }
+
+    .stage :global(.deck) {
+      max-width: 420px;
+    }
+
+    .stage::after {
+      height: 20px;
+      margin: 0 -16px;
+    }
+
+    .collection {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shelf {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 680px) {
-    .player-body,
-    .music-data,
-    .music-sidebar {
-      grid-template-columns: 1fr;
-    }
-
-    .album-art {
-      width: 150px;
-      height: 150px;
-    }
-
-    .record-placeholder {
-      width: 114px;
-      height: 114px;
-    }
-  }
-
-  @media (max-width: 520px) {
-    .playlist-shelf {
-      grid-template-columns: 1fr;
-    }
-
-    .player-heading {
-      align-items: flex-start;
-      flex-direction: column;
     }
   }
 </style>

@@ -1,233 +1,327 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import Deck from '../components/Deck.astro';
+import GitHubMark from '../components/GitHubMark.astro';
+import discCase from '../assets/art/spotifai-case.webp';
+import postcard from '../assets/art/lleida-postcard.webp';
+import globeIcon from '../assets/icons/globe.webp';
+import boltIcon from '../assets/icons/bolt.webp';
+import capIcon from '../assets/icons/cap.webp';
+import cameraIcon from '../assets/icons/camera.webp';
+import planetIcon from '../assets/icons/planet.webp';
+import ballIcon from '../assets/icons/ball.webp';
 ---
 
 <Layout
+  home
   title="carles.sh | Home"
   description="The personal web home of Carles Sánchez: software, AI research, music, and useful links."
 >
-  <main class="page-main home-page">
-    <section class="home-top" aria-label="Welcome and site overview">
-      <article class="window welcome-window">
-        <div class="window-title">
-          <strong class="window-label">Welcome to carles.sh</strong>
-          <small>entrance hall</small>
-        </div>
-        <div class="window-body reading">
-          <p class="small-label">Hello, visitor</p>
-          <h1>I'm Carles Sánchez.</h1>
-          <p class="identity">MSc Informatics Engineering student and AI researcher at GREIA.</p>
-          <p>This is my small web home for practical software, research notes, music, and the links between them.</p>
-          <p class="currently"><strong>Currently · July 2026:</strong> music recommendation and formal XAI for cybersecurity.</p>
-          <div class="button-row">
-            <a class="bevel-button green" href="/projects">Open project index</a>
-            <a class="bevel-button" href="/music">Enter music room</a>
-          </div>
+  <main class="home">
+    <div class="desk">
+      <h1>Hi, I'm Carles.</h1>
+      <p class="lead">I'm a Master's student in Informatics Engineering and an AI researcher at <a href="https://greia.udl.cat/">GREIA</a>. Most of what I write is Python and C/C++.</p>
+      <p>These days it's music recommendation, and learning how formal explainability (XAI) can help in cybersecurity.</p>
+
+      <h2 class="ruled">On my desk</h2>
+      <article class="feature">
+        <a class="feature-art" href="/projects/#spotifai" tabindex="-1" aria-hidden="true">
+          <Image src={discCase} widths={[340, 680, 920]} sizes="(max-width: 720px) 46vw, 330px" alt="" loading="eager" />
+        </a>
+        <div>
+          <h3>SpotifAI</h3>
+          <p>Music recommendation with machine learning, and results you can explain.</p>
+          <p class="actions">
+            <a class="glass-button" href="/projects/#spotifai">See the project</a>
+            <a href="https://github.com/orgs/spotifai-tfg">Code on GitHub</a>
+          </p>
         </div>
       </article>
 
-      <nav class="sidebar-module directory-window" aria-label="Site directory">
-        <div class="window-title"><h2>Site directory</h2></div>
+      <article class="feature small">
+        <img src={globeIcon.src} width="58" height="58" alt="" />
+        <div>
+          <h3><a href="/projects/#carles-sh">carles.sh</a></h3>
+          <p>My corner of the web, built with Astro. Even the scenery is made with code.</p>
+        </div>
+      </article>
+    </div>
+
+    <aside class="music-rail" aria-label="Music">
+      <section class="module">
+        <h2>Music room</h2>
+        <div class="module-body">
+          <Deck label="carles.sh" title="Music room" />
+          <p>What's playing, the artists I keep going back to, and my public playlists.</p>
+          <a class="glass-button blue" href="/music">Enter the music room</a>
+        </div>
+      </section>
+      <section class="off-clock" aria-labelledby="off-clock-title">
+        <h2 id="off-clock-title">Off the clock</h2>
         <ul>
-          <li><a href="/projects">Projects</a><span>code &amp; research</span></li>
-          <li><a href="/music">Music</a><span>listening desk</span></li>
-          <li><a href="/about">About</a><span>profile room</span></li>
-          <li><a href="/links">Links</a><span>web directory</span></li>
+          <li><img src={cameraIcon.src} width="54" height="54" alt="" />Photos</li>
+          <li><img src={planetIcon.src} width="54" height="54" alt="" />Space</li>
+          <li><img src={ballIcon.src} width="54" height="54" alt="" />Barça</li>
         </ul>
-      </nav>
+      </section>
+    </aside>
 
-      <aside class="sidebar-module status-window">
-        <div class="window-title"><h2>Site status</h2></div>
-        <div class="window-body">
-          <p class="status-line"><span class="status-dot live"></span><span><strong>Research:</strong> active</span></p>
-          <p class="status-line"><span class="status-dot paused"></span><span><strong>Spotify:</strong> checks live API</span></p>
-          <p class="status-line"><span class="status-dot"></span><span><strong>Updated:</strong> July 2026</span></p>
-          <a href="/links">Browse the directory →</a>
+    <aside class="links-rail" aria-label="Elsewhere">
+      <section class="module">
+        <h2>Elsewhere</h2>
+        <div class="module-body">
+          <ul class="icon-links">
+            <li><a href="https://github.com/carless7"><span class="site-mark github"><GitHubMark /></span><span>GitHub</span></a></li>
+            <li><a href="https://www.linkedin.com/in/carles-sanchez"><span class="site-mark linkedin" aria-hidden="true">in</span><span>LinkedIn</span></a></li>
+            <li><a href="https://greia.udl.cat/"><img src={boltIcon.src} width="34" height="34" alt="" /><span>GREIA</span></a></li>
+            <li><a href="https://www.udl.cat/"><img src={capIcon.src} width="34" height="34" alt="" /><span>UdL</span></a></li>
+          </ul>
         </div>
-      </aside>
-    </section>
-
-    <section class="home-features" aria-label="Selected areas">
-      <article class="window selected-work">
-        <div class="window-title">
-          <h2>Selected technical work</h2>
-          <small>active project</small>
-        </div>
-        <div class="project-summary">
-          <span class="project-badge" aria-hidden="true">S</span>
-          <div>
-            <h3>SpotifAI music recommendation</h3>
-            <p>Applied AI work around music discovery, recommendation, and explainable results.</p>
-            <p class="row-meta">Machine learning · Python · research</p>
-          </div>
-          <a href="https://github.com/orgs/spotifai-tfg">Visit project ↗</a>
-        </div>
-      </article>
-
-      <article class="window music-invite">
-        <div class="window-title"><h2>From the music room</h2></div>
-        <div class="window-body music-body">
-          <span class="record" aria-hidden="true"></span>
-          <div>
-            <p>See what is playing, frequently returned-to artists, and public playlist shelves.</p>
-            <a href="/music">Open the listening desk →</a>
-          </div>
-        </div>
-      </article>
-    </section>
+      </section>
+      <figure class="snapshot">
+        <a href="/about"><Image src={postcard} widths={[190, 380, 560]} sizes="190px" alt="La Seu Vella in Lleida at golden hour, drawn in 3D" /></a>
+        <figcaption>Lleida</figcaption>
+      </figure>
+    </aside>
   </main>
 </Layout>
 
+<script>
+  import { getJson, showPlayback } from '../scripts/deck';
+
+  // The rail display stays neutral unless something is really playing.
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
+  if (deck) {
+    getJson('/api/spotify/now-playing.json')
+      .then((data) => { if (data.playing) showPlayback(deck, data); })
+      .catch(() => {});
+  }
+</script>
+
 <style>
-  .home-top {
+  .home {
     display: grid;
-    grid-template-areas: 'directory welcome status';
-    grid-template-columns: 180px minmax(0, 1fr) 190px;
-    gap: 12px;
-    align-items: stretch;
+    grid-template-areas: 'links desk music';
+    grid-template-columns: 188px minmax(0, 1fr) 240px;
+    gap: 22px;
+    padding: 14px 12px 20px;
   }
 
-  .welcome-window {
-    grid-area: welcome;
+  .desk {
+    grid-area: desk;
+    padding: 6px 2px 0;
   }
 
-  .directory-window {
-    grid-area: directory;
+  .music-rail {
+    grid-area: music;
   }
 
-  .status-window {
-    grid-area: status;
+  .links-rail {
+    grid-area: links;
   }
 
-  .identity {
-    color: var(--water-deep);
-    font-weight: bold;
+  .home h1 {
+    margin-bottom: 6px;
+    font-size: 36px;
   }
 
-  .currently {
-    margin-top: 14px;
-    padding: 7px 9px;
-    border: 1px solid #8ac2d8;
-    border-radius: 5px;
-    background: #eaf9fd;
-    box-shadow: inset 0 1px 2px rgba(0, 80, 115, 0.12);
+  .lead {
+    font-size: 14px;
+  }
+
+  .desk .ruled {
+    margin: 18px 0 6px;
+    font-size: 22px;
+  }
+
+  .feature {
+    display: grid;
+    grid-template-columns: 56% minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+
+  /* The render's white studio floor melts into the page. */
+  .feature-art {
+    mix-blend-mode: multiply;
+  }
+
+  .feature h3 {
+    margin-bottom: 4px;
+    font-size: 26px;
+  }
+
+  .actions {
+    display: grid;
+    justify-items: start;
+    gap: 9px;
+  }
+
+  .feature.small {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 2px;
+    padding-top: 12px;
+    border-top: 1px dotted #6fa9cf;
+  }
+
+  .feature.small h3 {
+    margin: 0;
+    font-size: 18px;
+    font-style: italic;
+  }
+
+  .music-rail .module-body {
+    display: grid;
+    gap: 10px;
+    justify-items: center;
     font-size: 12px;
   }
 
-  .directory-window ul {
-    margin: 0;
-    padding: 5px 0;
+  .off-clock {
+    margin-top: 16px;
+  }
+
+  .off-clock h2 {
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .off-clock ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 5px;
+    padding: 0;
+    font-size: 12px;
+    text-align: center;
     list-style: none;
   }
 
-  .directory-window li + li {
-    border-top: 1px solid #d2edf5;
+  .off-clock img {
+    margin: 0 auto 2px;
+    filter: drop-shadow(0 3px 3px rgba(10, 42, 114, 0.25));
   }
 
-  .directory-window a,
-  .directory-window span {
-    display: block;
+  .snapshot {
+    width: 182px;
+    margin: 20px auto 0 -2px;
+    padding: 9px 9px 6px;
+    transform: rotate(-3.5deg);
+    border: 1px solid #c9d6de;
+    background: linear-gradient(160deg, #fff, #eef3f5);
+    box-shadow: 0 1px 2px rgba(20, 40, 70, 0.3), 0 7px 14px rgba(20, 50, 90, 0.3);
   }
 
-  .directory-window a {
-    padding: 8px 10px 1px;
-    font-weight: bold;
+  .snapshot img {
+    border: 1px solid #7d95a5;
   }
 
-  .directory-window span {
-    padding: 0 10px 7px;
-    color: var(--muted);
-    font-size: 10px;
+  .snapshot figcaption {
+    margin-top: 3px;
+    color: #1a3c86;
+    font: 21px/1.25 'Segoe Print', 'Bradley Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+    text-align: center;
   }
 
-  .status-window .window-body {
-    font-size: 11px;
+  @media (max-width: 960px) {
+    .home {
+      grid-template-areas: 'desk music' 'links music';
+      grid-template-columns: minmax(0, 1fr) 240px;
+    }
+
+    .links-rail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .snapshot {
+      margin-top: 4px;
+    }
   }
 
-  .home-features {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
-    gap: 12px;
+  @media (max-width: 720px) {
+    .home {
+      grid-template-areas: 'desk' 'music' 'links';
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      padding: 12px 11px 20px;
+    }
+
+    .home h1 {
+      font-size: 28px;
+    }
+
+    .lead {
+      font-size: 13px;
+    }
+
+    .desk .ruled {
+      margin-top: 13px;
+      font-size: 20px;
+    }
+
+    .feature {
+      grid-template-columns: 48% minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .feature h3 {
+      font-size: 22px;
+    }
+
+    .music-rail .module-body {
+      grid-template-columns: minmax(0, 330px);
+      justify-content: center;
+    }
+
+    .links-rail {
+      grid-template-columns: minmax(0, 1fr) 176px;
+      gap: 14px;
+    }
+
+    .snapshot {
+      width: 168px;
+    }
   }
 
-  .project-summary {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: center;
-    min-height: 94px;
-    padding: 12px;
-  }
+  /* Narrow phones: the links and the postcard no longer fit side by side. */
+  @media (max-width: 380px) {
+    .links-rail {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
 
-  .project-summary h3,
-  .project-summary p {
-    margin-bottom: 4px;
-  }
+    .links-rail > :first-child {
+      width: 100%;
+    }
 
-  .project-summary > a {
-    font-size: 11px;
-    font-weight: bold;
-  }
-
-  .project-badge {
-    display: grid;
-    width: 48px;
-    height: 48px;
-    place-items: center;
-    border: 1px solid var(--leaf-deep);
-    border-radius: 6px;
-    color: #fff;
-    font: bold 22px/1 'Trebuchet MS', Verdana, sans-serif;
-    text-shadow: 0 1px 1px #185a31;
-    background: linear-gradient(145deg, #c9f899, var(--leaf) 48%, var(--leaf-deep));
-    box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgba(0, 80, 70, 0.2);
-  }
-
-  .row-meta {
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: bold;
-  }
-
-  .music-body {
-    display: grid;
-    grid-template-columns: 58px 1fr;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .record {
-    width: 58px;
-    height: 58px;
-    border: 2px solid #244b60;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--berry) 0 8%, #f8d7ed 9% 13%, #183a4a 14% 22%, #071e29 23% 30%, #254b5c 31% 35%, #071e29 36% 47%, #254b5c 48% 52%, #071e29 53% 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 6px rgba(0, 50, 75, 0.22);
-  }
-
-  @media (max-width: 900px) {
-    .home-top {
-      grid-template-areas: 'welcome welcome' 'directory status';
+    .links-rail :global(.icon-links) {
+      display: grid;
       grid-template-columns: 1fr 1fr;
     }
+
+    .links-rail :global(.icon-links li:nth-child(2)) {
+      border-top: 0;
+      box-shadow: none;
+    }
+
+    .snapshot {
+      margin-inline: auto;
+    }
   }
 
-  @media (max-width: 680px) {
-    .home-top {
-      grid-template-areas: 'welcome' 'directory' 'status';
-      grid-template-columns: 1fr;
+  @media (max-width: 340px) {
+    .feature:not(.small) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
     }
 
-    .home-features {
-      grid-template-columns: 1fr;
-    }
-
-    .project-summary {
-      grid-template-columns: 48px minmax(0, 1fr);
-    }
-
-    .project-summary > a {
-      grid-column: 2;
+    .feature:not(.small) .feature-art {
+      width: 200px;
+      margin-inline: auto;
     }
   }
 </style>
